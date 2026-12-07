@@ -1,0 +1,12 @@
+[workspace]
+authors = ["James Parkes <jp4g20@soton.ac.uk>"]
+channels = ["conda-forge"]
+name = "environmental-prior-data-model"
+platforms = ["win-64"]
+version = "0.1.0"
+
+[tasks]
+download-data = "python scripts/load_data.py"
+
+[dependencies]
+python = ">=3.15.2,<3.16"

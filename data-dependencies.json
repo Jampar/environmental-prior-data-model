@@ -1,0 +1,10 @@
+{
+    "datasets": [
+        {
+            "name": "UKHO S-100 Trial Data",
+            "url": "https://assets.admiralty.co.uk/public/documents/2026-03/All%20S-100%20trial%20data%20sets.zip?VersionId=Vy8qRa7Bvb0RFsebTwsPbV7_cRWKHWnr",
+            "destination": "ukho-s100",
+            "extract": true
+        }
+    ]
+}

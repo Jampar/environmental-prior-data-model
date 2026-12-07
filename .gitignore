@@ -1,68 +1,49 @@
-# Prerequisites
-*.d
+# Pixi
+.pixi/
+.pixi-envs/
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.egg-info/
+.eggs/
+build/
+dist/
 
-# Precompiled Headers
-*.gch
-*.pch
+# Virtual Environments
+.venv/
+venv/
+env/
 
-# Linker files
-*.ilk
+# Testing and Coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Debugger Files
-*.pdb
+# Jupyter
+.ipynb_checkpoints/
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
+# IDE
+.vscode/
+.idea/
 
-# Fortran module files
-*.mod
-*.smod
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# Environment Variables
+.env
+.env.*
+!.env.example
 
-# Executables
-*.exe
-*.out
-*.app
+# Downloaded Environmental Data
+data/
 
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
+# Logs and Temporary Files
 *.log
+*.tmp
 *.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
