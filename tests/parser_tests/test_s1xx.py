@@ -1,5 +1,4 @@
-from pathlib import Path
-
+from pathlib               import Path
 from src.parsers.s1xx.s1xx import S1XXParser
 
 
@@ -18,8 +17,7 @@ def test_s1xx():
         print(f"\nTesting: {catalog.parent}")
 
         parser = S1XXParser(catalog.parent)
-
-        data = parser.parse()
+        data   = parser.parse()
 
         assert data["catalog"].exists(), "S-100 catalogue file does not exist."
         assert data["root"] is not None, "Failed to parse S-100 catalogue XML."
