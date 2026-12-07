@@ -20,10 +20,11 @@ class S1XXParser(Parser):
         self.root = self.tree.getroot()
 
 
-    def get_metadata(self):
-        return {"catalog": self.catalog,
-                "root":    self.root,}
+    def parse(self):
+        return { "catalog":  self.catalog,
+                 "root":     self.root,
+                 "datasets": self._get_datasets() }    
 
 
-    def get_datasets(self):
-        return list((self.path / "DATASET_FILES").rglob("*"))
+    def _get_datasets(self):
+        return [path for path in self.path.rglob("DATASET_FILES/*") if path.is_file()]

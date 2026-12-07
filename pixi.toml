@@ -6,7 +6,9 @@ platforms = ["win-64"]
 version = "0.1.0"
 
 [tasks]
-download-data = "python scripts/load_data.py"
+download = "python scripts/load_data.py"
+test     = "python -m pytest tests/ -v -s"
 
 [dependencies]
 python = ">=3.15.2,<3.16"
+pytest = ">=9.2.0,<10"
