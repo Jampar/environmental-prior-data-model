@@ -4,7 +4,9 @@ from pathlib import Path
 
 class Parser(ABC):
 
-    product_type = None
+    product_type: str | None = None
+    path:         Path
+
 
     def __init__(self, path: str | Path):
 
@@ -12,6 +14,7 @@ class Parser(ABC):
 
         if not self.path.exists():
             raise FileNotFoundError(self.path)
+
 
     @abstractmethod
     def parse(self):
