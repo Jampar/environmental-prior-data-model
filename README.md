@@ -1,5 +1,5 @@
-# Marine Environmental Prior Compiler (MEPC)
+# Marine Environmental Prior Compiler
 
-Within marine and maritime operations, vast amounts of heterogeneous environmental data are collected from disparate sources, often resulting in a fragmented information foundation. When only a single source or type of data is used as prior information for intelligent ocean missions, the resulting environmental understanding is limited relative to the information potentially available. To address this, the Marine Environmental Prior Compiler (MEPC) aims to synthesise heterogeneous oceanographic and hydrographic data into a single, compact probabilistic environmental prior with a well-defined mathematical interface.
+Within marine and maritime operations there is a vast amount of heterogenous data that is collected from disparate sources often leading to a disconnected data foundation. If only one source or kind of data is to be used as a prior for intelligent ocean missions the effectiveness of this prior will be significantly limited as compared to the available data. To this end, this project aims to produce a compiler which ingests a variety of oceanic data to produce a single environmental prior which a defined interface.
 
-The compiler is designed to ingest data conforming to the S-100 Universal Hydrographic Data Model, developed by the International Hydrographic Organization (IHO). The S-100 product specifications currently considered for the compiler include:
+The compiler is designed to take an input that is inline with the S-100 data standard as defined by the International Hydrographic Organization (IHO). Please see the 
