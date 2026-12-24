@@ -11,7 +11,7 @@ This project aims to develop a compiler that integrates diverse oceanic data int
 </td>
 <td width="30%" align="center" valign="middle">
 
-<img src="assets/logo.png" alt="MEPC Logo" width="220">
+<img src="assets/logo.png" alt="MEPC Logo" width="200">
 
 </td>
 </tr>
