@@ -14,7 +14,6 @@ This project aims to develop a compiler that integrates diverse oceanic data int
 
 <br clear="all">
 
-
 ## Requirements
 
 MEPC supports Windows and Linux and uses [Pixi](https://pixi.prefix.dev/latest/installation/) for environment and dependency management.
