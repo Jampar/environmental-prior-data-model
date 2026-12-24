@@ -1,7 +1,7 @@
 # MEPC | Marine Environmental Prior Compiler
 
 <p>
-  <img src="assets/logo.png" alt="MEPC Logo" width="250" align="right">
+  <img src="assets/logo.png" alt="MEPC Logo" width="200" align="right">
 </p>
 
 <p>
