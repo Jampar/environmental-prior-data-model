@@ -2,40 +2,64 @@
 
 set -euo pipefail
 
-URL="https://assets.admiralty.co.uk/public/documents/2026-03/All%20S-100%20trial%20data%20sets.zip?VersionId=Vy8qRa7Bvb0RFsebTwsPbV7_cRWKHWnr"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-DEST="ukho-s100-trial-data"
-ZIP="${DEST}.zip"
+CONFIG="$ROOT/data/dependencies.json"
+DOWNLOAD_DIR="$ROOT/data/download"
 
 # Check dependencies
-for cmd in curl unzip; do
+for cmd in curl jq unzip; do
     command -v "$cmd" >/dev/null 2>&1 || {
         echo "Error: $cmd is required."
         exit 1
     }
 done
 
-# Skip if already extracted
-if [[ -d "$DEST" ]]; then
-    echo "Destination already exists: $DEST"
-    exit 0
+# Check configuration
+if [[ ! -f "$CONFIG" ]]; then
+    echo "Error: Dependencies file not found: $CONFIG"
+    exit 1
 fi
 
-# Download
-echo "Downloading UKHO S-100 Trial Data..."
+mkdir -p "$DOWNLOAD_DIR"
 
-curl -fL --retry 3 \
-    --progress-bar \
-    -o "$ZIP" \
-    "$URL"
+# Process datasets
+while IFS= read -r dataset; do
 
-# Extract
-echo "Extracting to $DEST..."
+    NAME="$(jq -r '.name' <<< "$dataset")"
+    URL="$(jq -r '.url' <<< "$dataset")"
+    DEST="$(jq -r '.destination' <<< "$dataset")"
+    EXTRACT="$(jq -r '.extract // false' <<< "$dataset")"
 
-mkdir -p "$DEST"
-unzip -q "$ZIP" -d "$DEST"
+    DESTINATION="$DOWNLOAD_DIR/$DEST"
+    ARCHIVE="$DOWNLOAD_DIR/$DEST.zip"
 
-# Cleanup
-rm -f "$ZIP"
+    if [[ -e "$DESTINATION" ]]; then
+        echo "Skipping $NAME (already exists)"
+        continue
+    fi
 
-echo "Download and extraction complete: $DEST"
+    echo "Downloading $NAME..."
+
+    curl -fL --retry 3 --progress-bar \
+        -o "$ARCHIVE" \
+        "$URL"
+
+    if [[ "$EXTRACT" == "true" ]]; then
+
+        echo "Extracting $NAME..."
+
+        mkdir -p "$DESTINATION"
+        unzip -q "$ARCHIVE" -d "$DESTINATION"
+
+        rm -f "$ARCHIVE"
+
+    else
+
+        echo "Download complete: $ARCHIVE"
+
+    fi
+
+    echo "Completed: $NAME"
+
+done < <(jq -c '.datasets[]' "$CONFIG")
