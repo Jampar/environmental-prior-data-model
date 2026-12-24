@@ -9,7 +9,7 @@ Within marine operations, vast amounts of heterogeneous data are collected from 
 </p>
 
 <p>
-This project aims to develop a compiler that integrates diverse oceanic data into a unified environmental prior with a defined interface. Initially designed around the IHO S-100 standard, it will construct **a reusable probabilistic prior map of maritime infrastructure and environmental conditions** to support autonomous maritime operations.
+This project aims to develop a compiler that integrates diverse oceanic data into a unified environmental prior with a defined interface. Initially designed around the IHO S-100 standard, it will construct a reusable probabilistic prior map of maritime infrastructure and environmental conditions to support autonomous maritime operations.
 </p>
 
 <br clear="all">
