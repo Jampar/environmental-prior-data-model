@@ -1,29 +1,25 @@
 [workspace]
-authors = ["James Parkes <jp4g20@soton.ac.uk>"]
-channels = ["conda-forge"]
-name = "marine-environmental-prior-compiler"
-platforms = ["win-64", "linux-64"]
-version = "0.1.0"
+authors         = ["James Parkes <jp4g20@soton.ac.uk>"]
+channels        = ["conda-forge"]
+name            = "marine-environmental-prior-compiler"
+platforms       = ["win-64", "linux-64"]
+version         = "0.1.0"
 
 [tasks]
-test = "python -m pytest tests/ -v -s"
-download-data = "bash scripts/download_data.sh"
+tests           = "python -m pytest tests/ -v -s"
+download_data   = "python scripts/download_data.py"
+generate_tasks  = "python scripts/generate_vscode_tasks.py"
 
 [dependencies]
-python = ">=3.13,<3.14"
-pytest = "*"
+python          = ">=3.13,<3.14"
+pytest          = "*"
 
 # Environmental data processing
-numpy = "*"
-scipy = "*"
-h5py = "*"
-xarray = "*"
+numpy           = "*"
+scipy           = "*"
+h5py            = "*"
+xarray          = "*"
 
 # Geospatial processing
-gdal = "*"
-pyproj = "*"
-
-# Download utilities
-curl = "*"
-jq = "*"
-unzip = "*"
+gdal            = "*"
+pyproj          = "*"
