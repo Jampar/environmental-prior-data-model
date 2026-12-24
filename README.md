@@ -1,21 +1,5 @@
-# Environmental Prior Data Model
+# Marine Environmental Prior Compiler (MEPC)
 
-A Python framework for generating local environmental priors for autonomous underwater vehicles (AUVs).
+Within marine and maritime operations, vast amounts of heterogeneous environmental data are collected from disparate sources, often resulting in a fragmented information foundation. When only a single source or type of data is used as prior information for intelligent ocean missions, the resulting environmental understanding is limited relative to the information potentially available. To address this, the Marine Environmental Prior Compiler (MEPC) aims to synthesise heterogeneous oceanographic and hydrographic data into a single, compact probabilistic environmental prior with a well-defined mathematical interface.
 
-The framework integrates heterogeneous marine geospatial datasets, including IHO S-100 products, to extract environmental information within a defined radius of a planned mission trajectory. The resulting local prior preserves bathymetry, environmental features, uncertainty and source provenance for downstream environmental reasoning.
-
-## Setup
-
-Install the environment using [Pixi](https://pixi.prefix.dev/latest/installation/):
-
-```text
-pixi install
-```
-
-Download the required datasets defined in `data-dependencies.json`:
-
-```text
-pixi run download-data
-```
-
-Downloaded datasets are stored locally in `data/` and excluded from version control.
+The compiler is designed to ingest data conforming to the S-100 Universal Hydrographic Data Model, developed by the International Hydrographic Organization (IHO). The S-100 product specifications currently considered for the compiler include:
