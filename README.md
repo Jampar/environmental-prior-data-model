@@ -11,7 +11,6 @@ Within marine operations, vast amounts of heterogeneous data are collected from 
 <p>
 This project aims to develop a compiler that integrates diverse oceanic data into a unified environmental representation with a defined interface. Initially designed around the IHO S-100 standard, it will construct a statistical prior map of maritime infrastructure and environmental conditions to support autonomous operations.
 </p>
-
 <br clear="all">
 
 ## Requirements
