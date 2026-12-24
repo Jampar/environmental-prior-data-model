@@ -1,7 +1,7 @@
 # MEPC | Marine Environmental Prior Compiler
 
 <p>
-  <img src="assets/logo.png" alt="MEPC Logo" width="200" align="right">
+  <img src="assets/logo.png" alt="MEPC Logo" width="220" align="right">
 </p>
 
 
@@ -20,8 +20,3 @@ MEPC supports Windows and Linux and uses [Pixi](https://pixi.prefix.dev/latest/i
 - **Operating systems:** Windows (x64) or Linux (x64)
 - **Environment:** Pixi package manager
 - **Python:** 3.13 (managed by Pixi)
-
-## References
-
-<a id="ref1"></a>
-[1] B. Eaton *et al.*, *NetCDF Climate and Forecast (CF) Metadata Conventions*, Version 1.12, Dec. 2024. [Online]. Available: https://cfconventions.org/cf-conventions/release/v1.12.0/cf-conventions.html
