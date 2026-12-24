@@ -10,7 +10,7 @@ Within marine operations, vast amounts of heterogeneous data are collected from 
 </p>
 
 <p>
-This project aims to develop a mission-parameterised compiler that integrates diverse oceanic data into a unified environmental representation with a defined interface. It will construct a compact statistical prior map of maritime infrastructure and environmental conditions, tailored to the geographical, temporal and operational requirements of a mission, to support autonomous operations.
+This project aims to develop a mission-parameterised compiler that integrates diverse oceanic data into a unified environmental representation with a defined interface. It will construct a compact statistical prior map of the maritime environmental, tailored to the geographical, temporal and operational requirements of a mission, to support autonomous operations.
 </p>
 
 ## Requirements
