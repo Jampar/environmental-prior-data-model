@@ -1,4 +1,4 @@
-# MEPC | Marine Environmental Prior Compiler
+## MEPC | Marine Environmental Prior Compiler
 
 <p>
   <img src="assets/logo.png" alt="MEPC Logo" width="200" align="right">
@@ -13,7 +13,7 @@ This project aims to develop a compiler that integrates diverse oceanic data int
 </p>
 <br clear="all">
 
-## Requirements
+# Requirements
 
 MEPC supports Windows and Linux and uses [Pixi](https://pixi.prefix.dev/latest/installation/) for environment and dependency management.
 
