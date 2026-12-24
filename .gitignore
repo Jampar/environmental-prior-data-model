@@ -2,68 +2,65 @@
 .pixi/
 .pixi-envs/
 
+# Python Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
 
-# C++ Build Outputs
+# Python Build Outputs
 build/
 dist/
-out/
-bin/
-obj/
-*.o
-*.obj
-*.exe
-*.dll
-*.so
-*.dylib
-*.a
-*.lib
-*.pdb
+*.egg-info/
+*.egg
+.eggs/
+wheels/
 
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
 
-# CMake
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-compile_commands.json
-CTestTestfile.cmake
-Testing/
+# Testing and Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+test-results/
 
+# Type Checking and Linting
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.pyre/
 
-# Ninja
-.ninja_deps
-.ninja_log
-build.ninja
-
+# Jupyter Notebooks
+.ipynb_checkpoints/
 
 # IDE
 .vscode/
 .idea/
-.vs/
-*.suo
-*.user
-*.sln
-*.vcxproj*
-*.VC.db
-
 
 # Operating System
 .DS_Store
 Thumbs.db
 desktop.ini
 
-
 # Environment Variables
 .env
 .env.*
 !.env.example
 
-
 # Downloaded Environmental Data
 data/*
 !data/dependencies.json
-
 
 # Logs and Temporary Files
 *.log
 *.tmp
 *.bak
+*.swp
+*.swo
