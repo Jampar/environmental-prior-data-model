@@ -11,7 +11,7 @@ Within marine operations, vast amounts of heterogeneous data are collected from 
 </p>
 
 <p>
-This project aims to develop a compiler that retrieves and integrates diverse oceanic data relevant to a given mission. Using the planned route and mission requirements to determine the geographical extent and environmental information required, it will construct a compact statistical prior map of the maritime environment, using learned relationships between environmental variables to infer missing information while accounting for uncertainty, with a defined interface to support autonomous operations.
+This project aims to develop a compiler that integrates mission-relevant oceanic data into a compact statistical prior map of the maritime environment. Using learned relationships between environmental variables, it will infer missing information while accounting for uncertainty, providing a defined interface to support autonomous operations.
 </p>
 
 ## Requirements
