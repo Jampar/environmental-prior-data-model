@@ -10,7 +10,7 @@ import copernicusmarine
 
 from dotenv          import load_dotenv
 
-from include.console import Console
+from mepc.include.console import Console
 
 
 def main():

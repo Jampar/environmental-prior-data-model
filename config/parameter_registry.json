@@ -1,0 +1,10 @@
+{
+  "sea_floor_depth_below_geoid": {
+    "units": "m",
+    "providers": {
+      "copernicus": {
+        "variables": ["deptho", "bathymetry"]
+      }
+    }
+  }
+}

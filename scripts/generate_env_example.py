@@ -7,7 +7,7 @@ See LICENSE.md for full license information.
 
 from pathlib           import Path
 
-from include.console import Console
+from mepc.include.console import Console
 
 
 def main():
