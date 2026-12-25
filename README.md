@@ -1,16 +1,17 @@
 # MEPC | Marine Environmental Prior Compiler
 
 <p>
+  <a href="./">
   <img src="assets/logo.png" alt="MEPC Logo" width="220" align="right">
+  </a>
 </p>
-
 
 <p>
 Within marine operations, vast amounts of heterogeneous data are collected from disparate sources, resulting in a fragmented data foundation that limits the environmental information available to autonomous missions.
 </p>
 
 <p>
-This project aims to develop a compiler that retrieves and integrates diverse oceanic data relevant to a given mission. Using the planned route and mission requirements to determine the geographical extent and environmental information required, it will construct a compact statistical prior map of the maritime environment with a defined interface to support autonomous operations.
+This project aims to develop a compiler that retrieves and integrates diverse oceanic data relevant to a given mission. Using the planned route and mission requirements to determine the geographical extent and environmental information required, it will construct a compact statistical prior map of the maritime environment, using learned relationships between environmental variables to infer missing information while accounting for uncertainty, with a defined interface to support autonomous operations.
 </p>
 
 ## Requirements
