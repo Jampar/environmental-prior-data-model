@@ -3,7 +3,8 @@
     "units": "m",
     "providers": {
       "copernicus": {
-        "variables": ["deptho", "bathymetry"]
+        "variables": ["deptho", "bathymetry"],
+        "exclude_formats": ["sqlite"]
       }
     }
   }

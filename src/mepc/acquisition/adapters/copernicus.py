@@ -6,19 +6,37 @@ See LICENSE.md for full license information.
 """
 
 
+import logging
+from dataclasses import dataclass
 from typing import Any
-
 
 import copernicusmarine
 import xarray as xr
+from tqdm import tqdm
 
-
-from .base import MEPCProviderAdapter, DatasetMetadata
 from mepc.include.console import Console
+from .base import MEPCProviderAdapter, DatasetMetadata
 
+
+@dataclass
+class CopernicusDatasetMetadata(DatasetMetadata):
+    product_id:      str | None = None
+    dataset_version: str | None = None
+    dataset_part:    str | None = None
 
 
 class MEPCCopernicusAdapter(MEPCProviderAdapter):
+
+
+    def __init__(self, preload_catalog: bool = False):
+        super().__init__()
+
+        self._cached_catalogue = None
+
+        logging.getLogger("copernicusmarine").setLevel(logging.WARNING)
+
+        if preload_catalog:
+            self._catalogue()
 
 
     @staticmethod
@@ -37,20 +55,18 @@ class MEPCCopernicusAdapter(MEPCProviderAdapter):
 
 
     @classmethod
-    def _variables(cls, metadata: Any) -> set[str]:
+    def _variables(cls, 
+                   metadata: Any) -> set[str]:
         """Extract variable identifiers from Copernicus catalogue metadata."""
 
-        return {
-            value
-            for item in cls._walk(metadata)
-            for key, value in item.items()
-            if key in {"short_name", "variable_id"}
-            and isinstance(value, str)
-        }
+        return {value for item       in cls._walk(metadata)
+                      for key, value in item.items()
+                if key in {"short_name", "variable_id"} and isinstance(value, str)}
 
 
     @classmethod
-    def _coverage(cls, metadata: Any) -> list[tuple[float, float, float, float]]:
+    def _coverage(cls, 
+                  metadata: Any) -> list[tuple[float, float, float, float]]:
         """Extract geographical extents from Copernicus catalogue metadata."""
 
         extents = set()
@@ -67,11 +83,8 @@ class MEPCCopernicusAdapter(MEPCProviderAdapter):
                 if not isinstance(coordinate, dict):
                     continue
 
-                name = str(
-                    coordinate.get("coordinate_id")
-                    or coordinate.get("axis")
-                    or ""
-                ).lower()
+                name = str(coordinate.get("coordinate_id")  or 
+                           coordinate.get("axis")           or "").lower()
 
                 minimum = coordinate.get("minimum_value")
                 maximum = coordinate.get("maximum_value")
@@ -87,16 +100,25 @@ class MEPCCopernicusAdapter(MEPCProviderAdapter):
 
             if "latitude" in axes and "longitude" in axes:
                 south, north = axes["latitude"]
-                west, east = axes["longitude"]
+                west,  east  = axes["longitude"]
 
                 extents.add((west, south, east, north))
 
         return sorted(extents)
 
 
+    def _catalogue(self):
+        """Load and cache the Copernicus catalogue."""
+
+        if self._cached_catalogue is None:
+            self._cached_catalogue = copernicusmarine.describe(raise_on_error = True)
+
+        return self._cached_catalogue
+
+    
     def discover(self,
                  parameter: str,
-                 bounds: tuple[float, float, float, float]) -> list[DatasetMetadata]:
+                 bounds:    tuple[float, float, float, float]) -> list[CopernicusDatasetMetadata]:
         """Discover Copernicus datasets matching the parameter and area."""
 
         self._validate_bounds(bounds)
@@ -108,91 +130,99 @@ class MEPCCopernicusAdapter(MEPCProviderAdapter):
 
         Console.info(f"Discovering Copernicus datasets for {parameter}")
 
-        catalogue = copernicusmarine.describe(raise_on_error=True)
-        products = catalogue.products or []
-        total = sum(len(product.datasets or []) for product in products)
+        catalogue = self._catalogue()
+        products  = catalogue.products or []
+        total     = sum(len(product.datasets or []) for product in products)
 
-        parts = (
-            (product, dataset, version, part)
-            for product in products
-            for dataset in product.datasets or []
-            for version in dataset.versions or []
-            for part in version.parts or []
-        )
+        parts     = ((product, dataset, version, part)
+                     for product in products
+                     for dataset in product.datasets or []
+                     for version in dataset.versions or []
+                     for part    in version.parts    or [])
 
         results = []
 
         for product, dataset, version, part in parts:
-            services = [service.model_dump() for service in part.services or []]
 
-            matches = sorted(
-                candidates & set().union(
-                    *(self._variables(service) for service in services)
-                )
-            )
+            services = [metadata
+                        for service in part.services or []
+                        if (metadata := service.model_dump())
+                        and (metadata.get("service_format") or "").lower()
+                        not in self._excluded_formats(parameter, "copernicus")]
 
-            extents = sorted({
-                extent
-                for service in services
-                for extent in self._coverage(service)
-            })
-
-            if not matches or not any(
-                self._intersects(bounds, extent) for extent in extents
-            ):
+            if not services:
                 continue
 
-            results.append(
-                DatasetMetadata(
-                    provider="copernicus",
-                    product_id=product.product_id,
-                    dataset_id=dataset.dataset_id,
-                    parameter=parameter,
-                    variables=matches,
-                    available_bounds=extents,
-                    dataset_version=version.label,
-                    dataset_part=part.name,
-                )
-            )
+            matches = sorted(candidates & 
+                             set().union(*(self._variables(service) for service in services)))
 
-        Console.info(
-            f"Discovered {len(results)} matches from {total} Copernicus datasets"
-        )
+            if not matches:
+                continue
+            
+            extents = sorted({extent 
+                              for service in services
+                              for extent in self._coverage(service)})
+
+            if not any(self._intersects(bounds, extent) for extent in extents):
+                continue
+
+            results.append(CopernicusDatasetMetadata(provider         = "copernicus",
+                                                     product_id       = product.product_id,
+                                                     dataset_id       = dataset.dataset_id,
+                                                     parameter        = parameter,
+                                                     variables        = matches,
+                                                     available_bounds = extents,
+                                                     dataset_version  = version.label,
+                                                     dataset_part     = part.name))
+
+        Console.info(f"Discovered {len(results)} matches from {total} Copernicus datasets")
 
         return results
 
 
     def retrieve(self,
-                 dataset: DatasetMetadata,
-                 bounds: tuple[float, float, float, float]) -> xr.Dataset:
-        """Open a Copernicus dataset within the requested bounds."""
+                 dataset : CopernicusDatasetMetadata | list[CopernicusDatasetMetadata],
+                 bounds  : tuple[float, float, float, float],
+                 verbose : bool = False) -> xr.Dataset | list[xr.Dataset]:
+        """Open one or more Copernicus datasets within the requested bounds."""
 
         self._validate_bounds(bounds)
+        
+        if isinstance(dataset, list):
+            results = []
+
+            with tqdm(dataset, 
+                      desc  = "Retrieving Copernicus datasets", 
+                      unit  = "dataset") as progress:
+                
+                for item in progress:
+                    progress.set_description(f"Retrieving {item.dataset_id}")
+                    results.append(self.retrieve(item, bounds, verbose))
+
+            return results
 
         west, south, east, north = bounds
 
-        Console.info(f"Opening Copernicus dataset: {dataset.dataset_id}")
+        if verbose: 
+            Console.info(f"Opening Copernicus dataset: {dataset.dataset_id}")
 
-        result = copernicusmarine.open_dataset(
-            dataset_id=dataset.dataset_id,
-            dataset_version=dataset.dataset_version,
-            dataset_part=dataset.dataset_part,
-            variables=dataset.variables,
-            minimum_longitude=west,
-            maximum_longitude=east,
-            minimum_latitude=south,
-            maximum_latitude=north,
-        )
+        result = copernicusmarine.open_dataset(dataset_id        = dataset.dataset_id,
+                                               dataset_version   = dataset.dataset_version,
+                                               dataset_part      = dataset.dataset_part,
+                                               variables         = dataset.variables,
+                                               minimum_longitude = west,
+                                               maximum_longitude = east,
+                                               minimum_latitude  = south,
+                                               maximum_latitude  = north)
 
-        result.attrs.update({
-            "provider": dataset.provider,
-            "product_id": dataset.product_id,
-            "dataset_id": dataset.dataset_id,
-            "dataset_version": dataset.dataset_version,
-            "dataset_part": dataset.dataset_part,
-            "parameter": dataset.parameter,
-        })
+        result.attrs.update({"provider":        dataset.provider,
+                             "product_id":      dataset.product_id,
+                             "dataset_id":      dataset.dataset_id,
+                             "dataset_version": dataset.dataset_version,
+                             "dataset_part":    dataset.dataset_part,
+                             "parameter":       dataset.parameter})
 
-        Console.info(f"Opened Copernicus dataset: {dataset.dataset_id}")
+        if verbose: 
+            Console.info(f"Opened Copernicus dataset: {dataset.dataset_id}")
 
         return result

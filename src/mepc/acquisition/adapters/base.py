@@ -8,36 +8,28 @@ See LICENSE.md for full license information.
 
 import json
 import os
-from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from pathlib import Path
-
+from abc                  import ABC, abstractmethod
+from dataclasses          import dataclass
+from pathlib              import Path
 
 import xarray as xr
-from dotenv import load_dotenv
-from osgeo import ogr
-
+from dotenv               import load_dotenv
+from osgeo                import ogr
 
 from mepc.include.console import Console
 
 
-
 MIN_LONGITUDE, MAX_LONGITUDE = -180.0, 180.0
-MIN_LATITUDE, MAX_LATITUDE = -90.0, 90.0
-
+MIN_LATITUDE,  MAX_LATITUDE  = -90.0, 90.0
 
 
 @dataclass
 class DatasetMetadata:
-    provider: str
-    dataset_id: str
-    parameter: str
-    variables: list[str]
+    provider:         str
+    dataset_id:       str
+    parameter:        str
+    variables:        list[str]
     available_bounds: list[tuple[float, float, float, float]]
-    product_id: str | None = None
-    dataset_version: str | None = None
-    dataset_part: str | None = None
-
 
 
 class MEPCProviderAdapter(ABC):
@@ -81,24 +73,6 @@ class MEPCProviderAdapter(ABC):
             Console.quit("Invalid latitude bounds")
 
 
-    @staticmethod
-    def _polygon(bounds: tuple[float, float, float, float]) -> ogr.Geometry:
-        """Construct an OGR polygon from WGS84 bounds."""
-
-        west, south, east, north = bounds
-
-        ring = ogr.Geometry(ogr.wkbLinearRing)
-
-        for x, y in [(west, south), (east, south),
-                     (east, north), (west, north), (west, south)]:
-            ring.AddPoint_2D(x, y)
-
-        polygon = ogr.Geometry(ogr.wkbPolygon)
-        polygon.AddGeometry(ring)
-
-        return polygon
-
-
     @classmethod
     def _intersects(cls,
                     requested: tuple[float, float, float, float],
@@ -108,8 +82,12 @@ class MEPCProviderAdapter(ABC):
         cls._validate_bounds(requested)
         cls._validate_bounds(available)
 
-        return bool(cls._polygon(requested).Intersects(cls._polygon(available)))
+        west1, south1, east1, north1 = requested
+        west2, south2, east2, north2 = available
 
+        return (west1 <= east2 and east1 >= west2 and
+                south1 <= north2 and north1 >= south2)
+    
 
     def _candidates(self, parameter: str, provider: str) -> set[str]:
         """Return configured variable identifiers for a provider."""
@@ -120,19 +98,28 @@ class MEPCProviderAdapter(ABC):
         mapping = self.registry[parameter]["providers"].get(provider)
 
         return set(mapping["variables"]) if mapping else set()
+    
+
+    def _excluded_formats(self, parameter: str, provider: str) -> set[str]:
+        """Return excluded service formats for a provider."""
+
+        mapping = self.registry[parameter]["providers"].get(provider)
+
+        return set(mapping.get("exclude_formats", [])) if mapping else set()
 
 
     @abstractmethod
     def discover(self,
-                 parameter: str,
-                 bounds:    tuple[float, float, float, float]) -> list[DatasetMetadata]:
+                 parameter : str,
+                 bounds    : tuple[float, float, float, float]) -> list[DatasetMetadata]:
         """Discover datasets matching the parameter and geographical bounds."""
         pass
 
 
     @abstractmethod
     def retrieve(self,
-                 dataset:   DatasetMetadata,
-                 bounds:    tuple[float, float, float, float]) -> xr.Dataset:
+                 dataset : DatasetMetadata,
+                 bounds  : tuple[float, float, float, float],
+                 verbose : bool) -> xr.Dataset:
         """Retrieve the selected dataset within the geographical bounds."""
         pass
