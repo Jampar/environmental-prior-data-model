@@ -5,6 +5,10 @@
       "copernicus": {
         "variables": ["deptho", "bathymetry"],
         "exclude_formats": ["sqlite"]
+      },
+      "gebco": {
+        "variables": ["elevation"],
+        "ancillary_variables": ["tid"] 
       }
     }
   }
