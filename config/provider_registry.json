@@ -1,6 +1,0 @@
-{
-  "copernicus": {
-    "enabled": true,
-    "adapter": "mepc.acquisition.adapters.copernicus.MEPCCopernicusAdapter"
-  }
-}

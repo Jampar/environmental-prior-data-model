@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import xarray as xr
 from tqdm import tqdm
 
-from mepc.include.console import Console
+from mepc.oplab.console import Console
 from .base import MEPCProviderAdapter, DatasetMetadata
 
 
@@ -19,7 +19,7 @@ GEBCO_VERSION     = "2026"
 GEBCO_OPENDAP_URL = ("https://dap.ceda.ac.uk/thredds/dodsC/"
                      "bodc/gebco/global/gebco_2026/"
                      "ice_surface_elevation/netcdf/GEBCO_2026.nc")
-GEBCO_BOUNDS = (-180.0, -90.0, 180.0, 90.0)
+GEBCO_BOUNDS      = (-180.0, -90.0, 180.0, 90.0)
 
 
 @dataclass
@@ -32,30 +32,36 @@ class GEBCODatasetMetadata(DatasetMetadata):
 class MEPCGEBCOAdapter(MEPCProviderAdapter):
 
 
-    def discover(self,
-                 parameter: str,
-                 bounds: tuple[float, float, float, float]) -> list[GEBCODatasetMetadata]:
-        """Discover GEBCO datasets matching the parameter and area."""
+    def discover(self) -> list[str]:
+        """Discover available GEBCO variable identifiers."""
+
+        with xr.open_dataset(GEBCO_OPENDAP_URL, engine="netcdf4") as source:
+            variables = sorted(source.data_vars)
+
+        Console.info(f"Discovered {len(variables)} GEBCO variables")
+
+        return variables
+
+
+    def search(self,
+               parameter: str,
+               bounds: tuple[float, float, float, float]) -> list[GEBCODatasetMetadata]:
+        """Find GEBCO datasets matching the parameter and geographical bounds."""
 
         self._validate_bounds(bounds)
 
-        candidates = self._candidates(parameter, "gebco")
-
-        if not candidates:
-            Console.warn(f"No GEBCO mapping for {parameter}")
+        if not self._intersects(bounds, GEBCO_BOUNDS):
             return []
 
-        with xr.open_dataset(GEBCO_OPENDAP_URL, engine = "netcdf4") as source:
-            matches = sorted(candidates & set(source.data_vars))
+        with xr.open_dataset(GEBCO_OPENDAP_URL, engine="netcdf4") as source:
+            if parameter not in source.data_vars:
+                return []
 
-        if not matches or not self._intersects(bounds, GEBCO_BOUNDS):
-            return []
-
-        results = [GEBCODatasetMetadata(provider         = "gebco",
-                                        dataset_id       = f"GEBCO_{GEBCO_VERSION}",
-                                        parameter        = parameter,
-                                        variables        = matches,
-                                        available_bounds = [GEBCO_BOUNDS])]
+        results = [GEBCODatasetMetadata(provider = "gebco",
+                                dataset_id = f"GEBCO_{GEBCO_VERSION}",
+                                parameter = parameter,
+                                variables = [parameter],
+                                available_bounds = [GEBCO_BOUNDS])]
 
         Console.info(f"Discovered {len(results)} GEBCO datasets")
 

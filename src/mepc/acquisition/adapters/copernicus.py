@@ -14,7 +14,7 @@ import copernicusmarine
 import xarray as xr
 from tqdm import tqdm
 
-from mepc.include.console import Console
+from mepc.oplab.console import Console
 from .base import MEPCProviderAdapter, DatasetMetadata
 
 
@@ -115,65 +115,91 @@ class MEPCCopernicusAdapter(MEPCProviderAdapter):
 
         return self._cached_catalogue
 
+
+    def discover(self) -> list[str]:
+        """Discover available variable identifiers from the Copernicus catalogue."""
+
+        metadata = self._catalogue().model_dump()
+        variables = sorted(self._variables(metadata))
+
+        Console.info(f"Discovered {len(variables)} Copernicus variables")
+
+        return variables
+
     
-    def discover(self,
-                 parameter: str,
-                 bounds:    tuple[float, float, float, float]) -> list[CopernicusDatasetMetadata]:
-        """Discover Copernicus datasets matching the parameter and area."""
+    def search(self,
+               parameter: str | list[str],
+               bounds: tuple[float, float, float, float]) -> list[CopernicusDatasetMetadata]:
+        """Find Copernicus datasets matching the parameters and geographical bounds."""
+
 
         self._validate_bounds(bounds)
-        candidates = self._candidates(parameter, "copernicus")
+
+        candidates = {parameter} if isinstance(parameter, str) else set(parameter)
 
         if not candidates:
-            Console.warn(f"No Copernicus mapping for {parameter}")
             return []
 
-        Console.info(f"Discovering Copernicus datasets for {parameter}")
+        Console.info(f"Searching Copernicus datasets for {', '.join(sorted(candidates))}")
+
 
         catalogue = self._catalogue()
-        products  = catalogue.products or []
-        total     = sum(len(product.datasets or []) for product in products)
+        products = catalogue.products or []
+        total = sum(len(product.datasets or []) for product in products)
 
-        parts     = ((product, dataset, version, part)
+
+        parts = ((product, dataset, version, part)
                      for product in products
                      for dataset in product.datasets or []
                      for version in dataset.versions or []
-                     for part    in version.parts    or [])
+                     for part in version.parts or [])
+
 
         results = []
 
+
         for product, dataset, version, part in parts:
 
-            services = [metadata
-                        for service in part.services or []
-                        if (metadata := service.model_dump())
-                        and (metadata.get("service_format") or "").lower()
-                        not in self._excluded_formats(parameter, "copernicus")]
+            services = [
+                metadata
+                for service in part.services or []
+                if (metadata := service.model_dump())
+                and (metadata.get("service_format") or "").lower() != "sqlite"
+            ]
 
             if not services:
                 continue
 
-            matches = sorted(candidates & 
-                             set().union(*(self._variables(service) for service in services)))
+            matches = sorted(
+                candidates & set().union(
+                    *(self._variables(service) for service in services)
+                )
+            )
 
             if not matches:
                 continue
-            
-            extents = sorted({extent 
-                              for service in services
-                              for extent in self._coverage(service)})
+
+            extents = sorted({
+                extent
+                for service in services
+                for extent in self._coverage(service)
+            })
 
             if not any(self._intersects(bounds, extent) for extent in extents):
                 continue
 
-            results.append(CopernicusDatasetMetadata(provider         = "copernicus",
-                                                     product_id       = product.product_id,
-                                                     dataset_id       = dataset.dataset_id,
-                                                     parameter        = parameter,
-                                                     variables        = matches,
-                                                     available_bounds = extents,
-                                                     dataset_version  = version.label,
-                                                     dataset_part     = part.name))
+            results.append(
+                CopernicusDatasetMetadata(
+                    provider="copernicus",
+                    product_id=product.product_id,
+                    dataset_id=dataset.dataset_id,
+                    parameter=", ".join(sorted(candidates)),
+                    variables=matches,
+                    available_bounds=extents,
+                    dataset_version=version.label,
+                    dataset_part=part.name,
+                )
+            )
 
         Console.info(f"Discovered {len(results)} matches from {total} Copernicus datasets")
 

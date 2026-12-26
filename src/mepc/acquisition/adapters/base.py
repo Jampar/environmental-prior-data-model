@@ -16,7 +16,7 @@ import xarray as xr
 from dotenv               import load_dotenv
 from osgeo                import ogr
 
-from mepc.include.console import Console
+from mepc.oplab.console   import Console
 
 
 MIN_LONGITUDE, MAX_LONGITUDE = -180.0, 180.0
@@ -36,29 +36,7 @@ class MEPCProviderAdapter(ABC):
 
 
     def __init__(self):
-        root = Path(os.environ["PIXI_PROJECT_ROOT"])
-
-        load_dotenv(root / ".env")
-
-        registry = os.getenv("MEPC_PARAMETER_REGISTRY")
-
-        if not registry:
-            Console.quit("MEPC_PARAMETER_REGISTRY is not defined in .env")
-
-        registry_path = root / registry
-
-        if not registry_path.is_file():
-            Console.quit(f"Parameter registry not found: {registry_path}")
-
-        try:
-            with registry_path.open(encoding="utf-8") as file:
-                self.registry = json.load(file)
-
-        except json.JSONDecodeError:
-            Console.quit(f"Invalid parameter registry JSON: {registry_path}")
-
-        Console.info(f"Loaded parameter registry: {registry_path}")
-
+        pass
 
     @staticmethod
     def _validate_bounds(bounds: tuple[float, float, float, float]) -> None:
@@ -87,39 +65,25 @@ class MEPCProviderAdapter(ABC):
 
         return (west1 <= east2 and east1 >= west2 and
                 south1 <= north2 and north1 >= south2)
-    
 
-    def _candidates(self, parameter: str, provider: str) -> set[str]:
-        """Return configured variable identifiers for a provider."""
-
-        if parameter not in self.registry:
-            Console.quit(f"Unknown parameter: {parameter}")
-
-        mapping = self.registry[parameter]["providers"].get(provider)
-
-        return set(mapping["variables"]) if mapping else set()
-    
-
-    def _excluded_formats(self, parameter: str, provider: str) -> set[str]:
-        """Return excluded service formats for a provider."""
-
-        mapping = self.registry[parameter]["providers"].get(provider)
-
-        return set(mapping.get("exclude_formats", [])) if mapping else set()
+   
+    @abstractmethod
+    def discover(self) -> list[DatasetMetadata]:
+        """Discover datasets and parameters available from the provider."""
+        pass
 
 
     @abstractmethod
-    def discover(self,
-                 parameter : str,
-                 bounds    : tuple[float, float, float, float]) -> list[DatasetMetadata]:
-        """Discover datasets matching the parameter and geographical bounds."""
+    def search(self,
+               parameter: str,
+               bounds: tuple[float, float, float, float]) -> list[DatasetMetadata]:
+        """Find datasets matching a parameter and geographical bounds."""
         pass
 
 
     @abstractmethod
     def retrieve(self,
-                 dataset : DatasetMetadata,
-                 bounds  : tuple[float, float, float, float],
-                 verbose : bool) -> xr.Dataset:
-        """Retrieve the selected dataset within the geographical bounds."""
+                 dataset: DatasetMetadata,
+                 bounds: tuple[float, float, float, float]) -> xr.Dataset:
+        """Retrieve a selected dataset within the geographical bounds."""
         pass
